@@ -1,0 +1,6 @@
+{
+  "name": "Ultima V Map",
+  "description": "Every map of Ultima V with what the selected save shows on it: where the party is, the things on each map, and everything still to be found (what S)earch turns up, the chests and what they hold, the regalia, the Shards, the moonstones).",
+  "icon": "🗺️",
+  "urlTemplate": "?saveRootUrl={SAVE_ROOT_URL}&saveName={SAVE_NAME}"
+}

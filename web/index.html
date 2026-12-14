@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Ultima V · Map</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/theme.js"></script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2325272e'/%3E%3Cpath d='M3 4l3-1 4 1 3-1v9l-3 1-4-1-3 1z' fill='none' stroke='%23d9a64e' stroke-width='1.3'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <h1 class="brand"><span class="brand-game">Ultima V</span><span class="brand-what">Map</span></h1>
+    <div class="save-bar">
+      <select id="save-choice" class="save-choice" title="The saves found in the folder GameStateTracker gave" hidden></select>
+      <div class="save-name" id="save-name">No save open</div>
+      <button type="button" id="reload-save" class="btn" title="Read the save again (after playing on)" hidden>Reload</button>
+      <button type="button" id="open-save" class="btn btn-accent" title="Open SAVED.GAM (and SAVED.OOL beside it) from the game's save folder; or drop them on the page">Open save…</button>
+      <input type="file" id="save-files" multiple accept=".gam,.GAM,.ool,.OOL" hidden>
+      <button type="button" id="theme-btn" class="btn btn-quiet" title="Light or dark" aria-label="Light or dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+
+  <main class="body">
+    <section class="map-pane" aria-label="The map">
+      <div class="toolbar">
+        <select id="map-choice" class="map-choice" title="Which map to show: Britannia, the Underworld, or a place or dungeon, listed by kind (townes, villages, huts, castles, lighthouses, keeps, dungeons)"></select>
+        <select id="floor-choice" class="floor-choice" title="Which floor of the place, or level of the dungeon" hidden></select>
+        <label class="field">Zoom
+          <select id="zoom-choice" title="How big the map is drawn. The mouse wheel over the map zooms too, around the pointer."></select>
+        </label>
+        <button type="button" id="show-party" class="btn btn-link" title="Show the party's map, and centre it on the party">Show the party</button>
+        <label class="check" title="Mark every square where something can be found (the list beside the map has them all)">
+          <input type="checkbox" id="show-marks" checked> Mark the finds
+        </label>
+        <label class="check" title="Write each place's name beside it on Britannia and the Underworld: the townes, villages, lighthouses, huts, castles, keeps, dungeons and shrines. The names grow as you zoom in. Where they would crowd one another, the castles and townes keep theirs, and the lesser places' names come back closer in.">
+          <input type="checkbox" id="show-labels" checked> Name the places
+        </label>
+      </div>
+      <div class="notice" id="notice" hidden>
+        <div class="notice-text" id="notice-text"></div>
+        <button type="button" class="btn btn-quiet" id="notice-close" title="Hide this">✕</button>
+      </div>
+      <div class="map-area" id="map-area" tabindex="0" aria-label="Map: drag to look around, wheel to zoom, click a square">
+        <canvas id="map-canvas"></canvas>
+        <div class="zoom-buttons">
+          <button type="button" class="zoom-btn" id="zoom-in" title="Zoom in">+</button>
+          <button type="button" class="zoom-btn" id="zoom-out" title="Zoom out">−</button>
+        </div>
+        <div class="map-message" id="map-message" hidden></div>
+        <div class="drop-hint" id="drop-hint" hidden>Drop SAVED.GAM and SAVED.OOL to open them</div>
+      </div>
+      <div class="hover-line" id="hover-line"> </div>
+      <p class="hint" id="data-note" hidden></p>
+      <p class="hint">Drag the map to look around and turn the mouse wheel to zoom in and out (or use + and −). Click a square to see what is there and where its ladders, stairs and entrances lead, and double-click a place to look inside it; the arrow keys move the square selected. Every place and dungeon can be looked at, floor by floor. The page only looks: to change the save, use the editor.</p>
+    </section>
+
+    <aside class="side" id="side" aria-label="The save and what is on the map">
+      <section class="card" id="party-card">
+        <h2>The party</h2>
+        <div id="party-text" class="party-text"></div>
+      </section>
+
+      <section class="card" id="square-card">
+        <h2>Selected square</h2>
+        <div id="square-where" class="square-where">Click a square of the map.</div>
+        <div id="square-status" class="dim"></div>
+        <div id="square-here" class="square-here"></div>
+      </section>
+
+      <section class="card" id="ways-card" hidden>
+        <h2>Ways in and out</h2>
+        <div class="find-list way-list" id="way-list" tabindex="0" role="listbox" aria-label="Ways in and out"></div>
+        <div class="row">
+          <button type="button" class="btn" id="follow-way" title="Show where the way picked leads, its square selected (for a way in, the square of the surface it is taken from)" disabled>Follow it</button>
+        </div>
+        <p class="hint">How the party comes in and goes out, and where each ladder, stair, grate and pit of the floor or level shown leads. Pick one to see its square; double-click it, or Follow it, to see where it leads. On the map, a gold mark in a square's top left corner leads out of the place, a white one to another floor or level; a green one in the bottom left corner is where E)nter brings the party in.</p>
+      </section>
+
+      <section class="card" id="finds-card">
+        <h2>Things to find</h2>
+        <input type="search" id="find-filter" class="input" placeholder="Find a thing: skull keys, potion, Mystic, crown…" autocomplete="off">
+        <select id="find-group" class="input"></select>
+        <div class="checks">
+          <label class="check" title="Only what is in the place shown (on any of its floors), or on the surface shown"><input type="checkbox" id="find-here"> Only on this map</label>
+          <label class="check" title="Leave out what has been found or taken for good"><input type="checkbox" id="find-gone"> Hide what is gone</label>
+        </div>
+        <div class="find-list" id="find-list" tabindex="0" role="listbox" aria-label="Things to find"></div>
+        <div class="hint" id="find-count"></div>
+        <div class="hint" id="find-totals"></div>
+        <p class="hint">Everything the party can pick up: what S)earch turns up, what G)et takes, what the places put down, the regalia, the Shards and the buried moonstones, sort by sort (in the game's own order) and, under each sort, place by place. Pick one to see it on its map: gold marks what is there to be had, blue what comes back later, grey what is found or taken; green dots are the crops, plates of food and flickering torches G)et takes from the maps.</p>
+      </section>
+
+      <section class="card" id="places-card">
+        <h2>Places</h2>
+        <input type="search" id="place-filter" class="input" placeholder="Find a towne, keep, dungeon, shrine or moonstone…" autocomplete="off">
+        <div class="simple-list" id="place-list" tabindex="0" role="listbox" aria-label="Places"></div>
+        <div class="row">
+          <button type="button" class="btn" id="look-inside" title="Show the map of the place picked in the list" disabled>Look inside</button>
+        </div>
+        <p class="hint">Pick a place to find it on the map; double-click it, or Look inside, to see its own map.</p>
+      </section>
+
+      <section class="card" id="objects-card">
+        <h2>On this surface</h2>
+        <div class="hint" id="object-count"></div>
+        <div class="simple-list" id="object-list" tabindex="0" role="listbox" aria-label="On this surface"></div>
+      </section>
+    </aside>
+  </main>
+</div>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<script src="js/u5model.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

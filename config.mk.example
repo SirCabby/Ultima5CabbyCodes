@@ -1,0 +1,21 @@
+# Copy this file to config.mk and set your local paths.
+#   cp config.mk.example config.mk
+# config.mk is gitignored, so your personal values never enter the repo.
+# Spaces in paths are fine; do not quote.
+
+# The save folder. With GOG (Heroic or Galaxy) it is the game's cloud_saves
+# folder: the game writes SAVED.GAM, SAVED.OOL, BRIT.OOL and UNDER.OOL there
+# and reads the game folder's copies until it has. Other copies keep the saves
+# in the game folder.
+# Linux/Heroic example: SAVES := /home/you/Games/Heroic/Ultima 5/cloud_saves
+# Windows/GOG example:  SAVES := C:/GOG Games/Ultima 5/cloud_saves
+SAVES := /path/to/Ultima 5/cloud_saves
+
+# The game folder (the one with ULTIMA.EXE, DATA.OVL, BRIT.DAT and TILES.16).
+# The editor draws the map with its pictures, and the tests check the built-in
+# tables against the game's own data.
+GAME := /path/to/Ultima 5
+
+# Where `make install` puts a ready-to-run copy of the editor. Inside the save
+# folder the editor finds your save (and the game files) by itself.
+INSTALL_DIR := $(SAVES)/u5-save-editor

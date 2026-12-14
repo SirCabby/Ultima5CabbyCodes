@@ -1,0 +1,46 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+
+# ---- Windows .exe build output (tools/build_windows_exe.bat) ----
+build/
+dist/
+*.spec
+
+# ---- Local config (your save folder / game paths) ----
+config.mk
+
+# ---- the map web page's data: made from your copy of the game (make web) ----
+web/data/
+
+# ---- never commit game data or saves ----
+u5editor-backups/
+*.[Gg][Aa][Mm]
+*.[Oo][Oo][Ll]
+*.[Dd][Aa][Tt]
+*.[Oo][Vv][Ll]
+*.16
+*.4
+*.[Tt][Ll][Kk]
+*.[Nn][Pp][Cc]
+*.[Cc][Bb][Tt]
+*.[Bb][Ii][Tt]
+*.[Pp][Tt][Hh]
+*.[Cc][Hh]
+*.[Hh][Cc][Ss]
+*.[Pp][Cc][Ss]
+*.[Ee][Gg][Aa]
+*.[Cc][Gg][Aa]
+*.[Dd][Rr][Vv]
+*.[Ee][Xx][Ee]
+*.[Cc][Oo][Mm]
+*.pdf
+[Uu][Ll][Tt][Ii][Mm][Aa]5.[Tt][Xx][Tt]
+readme.rtf
+
+# ---- IDEs / OS junk ----
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
